@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The personal site and study library of Xingjian Jiang.">
+  <title>Xingjian Jiang · Personal site</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <span class="wordmark">CN3H5</span>
+      <nav aria-label="Main navigation">
+        <a href="?view=introduction" aria-current="page">Introduction</a>
+        <a href="?view=study-files">Study files</a>
+      </nav>
+      <a class="github" href="https://github.com/CN3H5">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main class="wrap" id="main" tabindex="-1">
+    <section class="intro" id="introduction" aria-labelledby="intro-title">
+      <h1 id="intro-title">Hi, I’m Xingjian Jiang.</h1>
+      <div class="intro-copy">
+        <!-- Write your introduction here. Replace the placeholder with your own paragraphs. -->
+        <p>-- From University of Science and Technology of China</p>
+        <p>-- My introduction is coming soon ^^</p>
+      </div>
+    </section>
+
+    <section class="library" hidden id="study-files" aria-labelledby="library-title">
+      <div class="section-heading">
+        <h1 id="library-title">Study files</h1>
+        <a class="button" href="https://github.com/CN3H5/cn3h5.github.io/upload/main/studyfile">
+          Upload on GitHub <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <div class="library-controls" id="library-controls" hidden>
+        <label class="field">
+          <span>Search</span>
+          <input id="search" type="search" placeholder="Search study files">
+        </label>
+        <label class="field">
+          <span>Subject</span>
+          <select id="subject"><option value="">All subjects</option></select>
+        </label>
+        <label class="field">
+          <span>Sort</span>
+          <select id="sort">
+            <option value="library">Library order</option>
+            <option value="title">Title A–Z</option>
+          </select>
+        </label>
+      </div>
+
+      <p class="library-status" id="library-status" role="status"></p>
+      <div id="file-list"></div>
+      <noscript><p>Enable JavaScript to browse the study files.</p></noscript>
+    </section>
+  </main>
+</body>
+</html>
