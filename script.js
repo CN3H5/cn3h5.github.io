@@ -304,14 +304,17 @@ const navigation = document.querySelector("nav");
 const links = navigation.querySelectorAll("a");
 const intro = document.querySelector("#introduction");
 const library = document.querySelector("#study-files");
+const updates = document.querySelector("#updates");
 let libraryRequested = false;
 
 function showView() {
   const view = new URLSearchParams(location.search).get("view");
   const showFiles = view === "study-files" || (!view && location.hash === "#study-files");
-  intro.hidden = showFiles;
+  const showUpdates = view === "updates";
+  intro.hidden = showFiles || showUpdates;
   library.hidden = !showFiles;
-  const active = links[showFiles ? 1 : 0];
+  updates.hidden = !showUpdates;
+  const active = showFiles ? links[1] : showUpdates ? links[2] : links[0];
   navigation.querySelector("[aria-current]").removeAttribute("aria-current");
   active.setAttribute("aria-current", "page");
   document.title = active.textContent + " · Xingjian Jiang";
