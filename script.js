@@ -8,7 +8,12 @@ const sort = document.querySelector("#sort");
 const controls = document.querySelector("#library-controls");
 const status = document.querySelector("#library-status");
 const list = document.querySelector("#file-list");
+const localSource = document.querySelector("#local-source");
+const localText = document.querySelector("#local-source-text");
+const pickFolder = document.querySelector("#pick-folder");
+const folderInput = document.querySelector("#folder-input");
 const emptyMessage = "No files available yet.";
+const localKey = `studyfile.paths:${location.pathname.replace(/[^/]*$/u, "")}`;
 
 // Each column stacks independently so opening a course only moves rows below it.
 const columns = [
@@ -197,30 +202,104 @@ function renderLibrary() {
     files.length ? fileCount + (fileCount === 1 ? " file" : " files") : "";
 }
 
+function localPaths() {
+  try {
+    const paths = JSON.parse(localStorage.getItem(localKey) || "null");
+    return Array.isArray(paths) ? paths.filter(path => typeof path === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalPaths(paths) {
+  try {
+    localStorage.setItem(localKey, JSON.stringify(paths));
+  } catch {
+    // Browsing still works for this session when storage is unavailable.
+  }
+}
+
+function localPath(relativePath) {
+  const segments = relativePath.replace(/\\/gu, "/").split("/");
+  const start = segments.findIndex(segment => /^(studyfile|study-files)$/iu.test(segment));
+  return start < 0 ? null : "/" + segments.slice(start).join("/");
+}
+
+function setFiles(paths) {
+  files = paths.map(parseFile).filter(Boolean).sort((a, b) =>
+    collator.compare(a.groupPath, b.groupPath) || collator.compare(a.filename, b.filename)
+  );
+  controls.hidden = files.length === 0;
+  renderLibrary();
+  return files.length;
+}
+
+function showLocalSource(count = 0) {
+  localSource.hidden = false;
+  if (count) {
+    localText.textContent = `Local preview: ${count} ${count === 1 ? "file" : "files"} loaded. Choose the folder again after adding or removing files.`;
+    pickFolder.textContent = "Choose another folder";
+    list.hidden = false;
+    status.hidden = false;
+  } else {
+    const reason = location.protocol === "file:" ?
+      "This page is open as a local file, so the browser blocks its file index." :
+      "The study file index could not be read.";
+    localText.textContent = `${reason} Choose the studyfile folder (or the project root) to list your files; the choice is remembered.`;
+    pickFolder.textContent = "Choose studyfile folder";
+    list.hidden = true;
+    status.hidden = true;
+    controls.hidden = true;
+  }
+}
+
 async function loadLibrary() {
   renderLibrary();
+
+  if (location.protocol === "file:") {
+    const paths = localPaths();
+    showLocalSource(paths.length ? setFiles(paths) : 0);
+    return;
+  }
 
   try {
     const response = await fetch("./study-files.json");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const paths = await response.json();
     if (!Array.isArray(paths)) throw new Error("Invalid study file index");
-
-    files = paths.map(parseFile).filter(Boolean).sort((a, b) =>
-      collator.compare(a.groupPath, b.groupPath) || collator.compare(a.filename, b.filename)
-    );
-
+    setFiles(paths);
   } catch {
-    libraryRequested = false;
-    return;
+    const paths = localPaths();
+    showLocalSource(paths.length ? setFiles(paths) : 0);
   }
-  controls.hidden = files.length === 0;
-  renderLibrary();
 }
 
 search.addEventListener("input", renderLibrary);
 subject.addEventListener("change", renderLibrary);
 sort.addEventListener("change", renderLibrary);
+pickFolder.addEventListener("click", () => folderInput.click());
+folderInput.addEventListener("change", () => {
+  const paths = [...folderInput.files]
+    .map(file => localPath(file.webkitRelativePath || file.name))
+    .filter(Boolean);
+  folderInput.value = "";
+
+  const unique = [...new Set(paths)];
+  if (!unique.length) {
+    showLocalSource(0);
+    localText.textContent = "No studyfile or study-files folder was found there. Choose again.";
+    return;
+  }
+
+  const count = setFiles(unique);
+  if (!count) {
+    showLocalSource(0);
+    localText.textContent = "No files were found in that folder. Choose again.";
+    return;
+  }
+  saveLocalPaths(unique);
+  showLocalSource(count);
+});
 const navigation = document.querySelector("nav");
 const links = navigation.querySelectorAll("a");
 const intro = document.querySelector("#introduction");

@@ -63,6 +63,7 @@ button { cursor: pointer; }
 .site-footer a { overflow-wrap: anywhere; }
 .site-footer a:hover { text-decoration: underline; }
 .site-footer a:focus-visible { outline-color: currentColor; }
+.footer-note { margin-left: auto; }
 @media (max-width: 300px) {
   :root { --footer-height: 4rem; }
 }
@@ -111,22 +112,39 @@ nav:has(a:last-child[aria-current])::after { transform: translateX(100%); }
 
 main { padding-block: clamp(3rem, 9vh, 7rem); }
 main:focus { outline: none; }
+/* Decorative photo backdrop on every view, composited at 30% over the page. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url("Background.jpg") center / cover no-repeat;
+  opacity: .3;
+  pointer-events: none;
+}
+/* Nudge the whole photo down by 10% of the viewport where the crop leaves room. */
+@media (min-aspect-ratio: 8 / 5) {
+  body::before {
+    background-position: center calc(50% + 10vh);
+  }
+}
 main > section { animation: enter 240ms ease-out; }
 @keyframes enter {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.15; letter-spacing: -.055em; font-weight: 600; }
-.intro { padding-top: clamp(2rem, 13vh, 10rem); }
+.intro { padding-top: max(0px, calc(clamp(2rem, 13vh, 10rem) - 10vh)); }
 .intro h1 { font-size: clamp(2.45rem, 7vw, 5.5rem); }
 .intro-copy {
   max-width: 62ch;
   margin-top: 1.5rem;
   font-size: clamp(1.05rem, 1.5vw, 1.25rem);
-  line-height: 1.8;
+  line-height: 1.44;
   color: var(--muted);
   overflow-wrap: anywhere;
 }
+.intro-copy p { margin-block: .8em; }
 
 .section-heading {
   display: flex;
@@ -153,6 +171,20 @@ h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.15; letter
 .file-link:hover .file-title { text-decoration: underline; text-underline-offset: .2em; }
 .github span, .button span { transition: transform 180ms ease; }
 .github:hover span, .button:hover span { transform: translate(2px,-2px); }
+
+.local-source {
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .82);
+}
+.local-source p {
+  max-width: 70ch;
+  margin: 0 0 .8rem;
+  color: var(--muted);
+  font-size: .92rem;
+}
 
 .library-controls {
   display: grid;
@@ -269,7 +301,7 @@ h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.15; letter
   .library-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
   .field:first-child { grid-column: 1 / -1; }
   .section-heading { margin-bottom: 1.5rem; }
-  .intro { padding-top: 6vh; }
+  .intro { padding-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::after { animation: none !important; transition: none !important; }
