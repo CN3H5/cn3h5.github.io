@@ -1,0 +1,106 @@
+#!/usr/bin/env node
+// Local preview server for the static site.
+//
+// GitHub Pages runs Jekyll, so `study-files.json` is a Liquid template there.
+// A plain static server would hand that template to the browser verbatim and the
+// library would fall back to the folder picker. This server renders the same
+// JSON index from disk instead, so `http://127.0.0.1:8787/` behaves like the
+// deployed site without touching any committed file.
+//
+// Usage: node tools/serve.mjs [--port 8787]
+
+import { createServer } from "node:http";
+import { readFile, readdir, stat } from "node:fs/promises";
+import { extname, join, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const indexFiles = ["studyfile", "study-files"];
+
+const types = {
+  ".css": "text/css; charset=utf-8",
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".webp": "image/webp",
+  ".pdf": "application/pdf",
+  ".woff2": "font/woff2",
+};
+
+const portArg = process.argv.indexOf("--port");
+const port = Number(portArg > -1 ? process.argv[portArg + 1] : process.env.PORT || 8787);
+
+// Mirrors the Liquid template in study-files.json: static files under the
+// library folders, skipping dot/underscore entries the way Jekyll does.
+async function walk(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const paths = [];
+
+  for (const entry of entries) {
+    if (entry.name.startsWith(".") || entry.name.startsWith("_")) continue;
+    const full = join(directory, entry.name);
+    if (entry.isDirectory()) {
+      paths.push(...(await walk(full)));
+    } else if (entry.isFile()) {
+      paths.push("/" + full.slice(root.length + 1).split(sep).join("/"));
+    }
+  }
+
+  return paths;
+}
+
+async function renderIndex() {
+  const lists = await Promise.all(
+    indexFiles.map(async name => {
+      try {
+        return await walk(join(root, name));
+      } catch {
+        return [];
+      }
+    }),
+  );
+  return JSON.stringify(lists.flat(), null, 2);
+}
+
+const server = createServer(async (request, response) => {
+  const { pathname } = new URL(request.url, `http://${request.headers.host}`);
+  const send = (status, body, headers = {}) => {
+    response.writeHead(status, { "cache-control": "no-store", ...headers });
+    response.end(body);
+  };
+
+  try {
+    if (pathname === "/study-files.json") {
+      send(200, await renderIndex(), { "content-type": types[".json"] });
+      return;
+    }
+
+    const decoded = decodeURIComponent(pathname);
+    const target = resolve(root, "." + decoded);
+    if (target !== root && !target.startsWith(root + sep)) {
+      send(403, "Forbidden");
+      return;
+    }
+
+    let file = target;
+    if ((await stat(file)).isDirectory()) file = join(file, "index.html");
+    const body = await readFile(file);
+    send(200, body, {
+      "content-type": types[extname(file).toLowerCase()] || "application/octet-stream",
+    });
+  } catch (error) {
+    if (error.code === "ENOENT" || error.code === "ENOTDIR") {
+      send(404, "Not found");
+      return;
+    }
+    send(500, String(error));
+  }
+});
+
+server.listen(port, "127.0.0.1", () => {
+  console.log(`Preview: http://127.0.0.1:${port}/`);
+});

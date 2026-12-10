@@ -4,7 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="The personal site and study library of Xingjian Jiang.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#000000">
   <title>Xingjian Jiang · Personal site</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
@@ -14,15 +17,19 @@
     <div class="wrap header-row">
       <span class="wordmark">CN3H5</span>
       <nav aria-label="Main navigation">
-        <a href="?view=introduction" aria-current="page">Introduction</a>
-        <a href="?view=study-files">Study Files</a>
-        <a href="?view=updates">Updates</a>
+        <a href="?view=introduction" data-view="introduction" aria-current="page">Introduction</a>
+        <a href="?view=study-files" data-view="study-files">Study Files</a>
+        <a href="?view=updates" data-view="updates">Updates</a>
       </nav>
       <a class="github" href="https://github.com/CN3H5">GitHub <span aria-hidden="true">↗</span></a>
     </div>
   </header>
 
   <main class="wrap" id="main" tabindex="-1">
+    <noscript>
+      <p class="notice">This site needs JavaScript to switch views and list the study files.</p>
+    </noscript>
+
     <section class="intro" id="introduction" aria-labelledby="intro-title">
       <h1 id="intro-title">Hi, I’m Xingjian Jiang.</h1>
       <div class="intro-copy">
@@ -68,7 +75,6 @@
 
       <p class="library-status" id="library-status" role="status"></p>
       <div id="file-list"></div>
-      <noscript><p>Enable JavaScript to browse the study files.</p></noscript>
     </section>
 
     <section class="updates" hidden id="updates" aria-labelledby="updates-title">
