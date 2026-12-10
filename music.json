@@ -5,7 +5,7 @@ layout: null
   {%- assign separator = "" -%}
   {%- for file in site.static_files -%}
     {%- assign parts = file.path | split: "/" -%}
-    {%- if parts[1] == "Music" and parts.size > 3 -%}
+    {%- if parts[1] == "Music" and parts.size == 3 and file.extname == ".md" -%}
       {{- separator -}}{{- file.path | jsonify -}}
       {%- assign separator = "," -%}
     {%- endif -%}

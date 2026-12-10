@@ -69,9 +69,11 @@ async function renderIndex() {
   return JSON.stringify(lists.flat(), null, 2);
 }
 
-// Same shape as the Liquid template in music.json.
+// Same shape as the Liquid template in music.json: one top-level markdown file
+// per song, Music/<song>.md.
 async function renderMusicIndex() {
-  return JSON.stringify(await listFolder("Music"), null, 2);
+  const files = await listFolder("Music");
+  return JSON.stringify(files.filter(path => /^\/Music\/[^/]+\.md$/iu.test(path)), null, 2);
 }
 
 const server = createServer(async (request, response) => {

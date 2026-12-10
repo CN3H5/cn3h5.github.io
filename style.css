@@ -194,53 +194,66 @@ h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.15; letter
 
 /* Random song card on the Introduction view. Kai type, traditional Chinese. */
 .song {
+  --title-size: clamp(1.96rem, 1.52rem + 1.01vw, 2.41rem);
+  --singer-size: clamp(1.27rem, 1.13rem + .29vw, 1.38rem);
+  --cover-size: clamp(6rem, 7.5vw, 8rem);
+  /* Height the two lines take inside the cover, including the two earlier
+     offsets (10% of the title, 25% of the singer) that shaped this spacing;
+     the space left over is split in half between them. */
+  --pair-height: calc(
+    1.2 * var(--title-size) + 1.2 * var(--singer-size) +
+    .1 * var(--title-size) + .25 * var(--singer-size)
+  );
   margin-top: clamp(2.25rem, 6vw, 3.5rem);
   font-family: "Kaiti SC", KaiTi, STKaiti, "TW-Kai", "DFKai-SB", "楷体", serif;
 }
-/* The meta column stretches to the cover, so the song name sits on the cover's
-   top edge and the singer on its bottom edge. */
 .song-head {
   display: flex;
-  align-items: stretch;
+  align-items: flex-start;
   gap: 1.25rem;
 }
 .song-cover {
   flex: none;
-  width: clamp(6rem, 7.5vw, 8rem);
+  width: var(--cover-size);
   height: auto;
   aspect-ratio: 1;
   border: 2px solid var(--ink);
   background: #fff;
   object-fit: cover;
 }
+/* Half of the empty space that used to sit between the two lines. */
 .song-meta {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  gap: calc((var(--cover-size) - var(--pair-height)) / 2);
   min-width: 0;
 }
-/* The two lines are nudged off the cover edges: the title down by 10% of its
-   type size, the singer up by 25% of its own, so the pair sits closer together.
-   The title is then 10% larger than the +15% step. */
+/* The title sits 10% of its type size plus 30% of one line box (1.2 x type
+   size = .36em) below the cover's top edge. */
 .song-title {
-  margin: .1em 0 0;
-  font-size: clamp(1.96rem, 1.52rem + 1.01vw, 2.41rem);
+  margin: .46em 0 0;
+  font-size: var(--title-size);
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
 .song-singer {
-  margin: 0 0 .25em;
-  font-size: clamp(1.27rem, 1.13rem + .29vw, 1.38rem);
+  margin: 0;
+  font-size: var(--singer-size);
   line-height: 1.2;
   color: var(--muted);
   letter-spacing: .06em;
 }
 .song-lyrics {
   margin: 1.35rem 0 0;
-  font-size: clamp(1.27rem, 1.13rem + .29vw, 1.38rem);
+  font-size: var(--singer-size);
   line-height: 1.7;
   white-space: pre-line;
   overflow-wrap: anywhere;
+}
+/* Phones get the Introduction text only; the card starts at tablet width.
+   Keep in sync with the PHONE media query in script.js. */
+@media (max-width: 767px) {
+  .song { display: none; }
 }
 /* On wide screens the card sits in its own column, right of the guide line. */
 @media (min-width: 1150px) {
