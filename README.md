@@ -30,3 +30,6 @@ node tools/serve.mjs
 - 封面：放在 `Albums/`，在 Markdown 里用 `/Albums/xxx.webp` 引用。站内最大只显示 128px，
   `python tools/prepare-covers.py <图片文件夹> Albums` 会把整批专辑图裁成正方形、转 sRGB
   并压成 512×512 WebP（高分屏也有 4 倍余量）。
+- 首屏显示：`index.html` 头部脚本先给 `<html>` 加 `.booting`，`.boot-screen` 遮罩由
+  `script.js` 的 `firstPaint()` 在「当前视图内容 + 背景图 + 封面」都解码完成后才淡出，
+  避免出现空封面框或只画了一半的背景。新增首屏图片时也要用 `decodeImage()` 预解码再接上页面。

@@ -98,6 +98,7 @@ el.subject.append(...categories.map(([name]) => new Option(name, name)));
 let files = [];
 const expanded = new Set();
 let libraryRequested = false;
+let libraryLoad = null;
 
 function displayName(name) {
   return name.replace(/^\d+[ ._-]+(?=\S)/u, "").replace(/[_-]+/gu, " ").trim() || name;
@@ -456,6 +457,24 @@ function encodePath(path) {
   return path.split("/").map(encodeURIComponent).join("/");
 }
 
+// Decode a photo before it is attached anywhere: a decoded image paints in the
+// same frame, so no cover frame is ever left waiting for its picture.
+function decodeImage(url, timeout = 4000) {
+  const image = new Image();
+  image.decoding = "async";
+  image.src = url;
+  const decoded = typeof image.decode === "function" ? image.decode() : new Promise((resolve, reject) => {
+    image.addEventListener("load", resolve, { once: true });
+    image.addEventListener("error", reject, { once: true });
+  });
+  return Promise.race([
+    decoded.then(() => image),
+    new Promise((_, reject) => {
+      setTimeout(() => reject(new Error("Image did not decode in time")), timeout);
+    }),
+  ]);
+}
+
 // A missing cover should not leave a broken image behind.
 el.songCover.addEventListener("error", () => {
   el.songCover.hidden = true;
@@ -486,9 +505,21 @@ async function showSong() {
     if (request !== songRequest || phone.matches) return;
 
     const { title, singer, cover, lyrics } = parseSong(await response.text());
-    el.songCover.hidden = !cover;
+
+    // The card, frame included, waits for the cover to decode.
+    let photo = null;
     if (cover) {
-      el.songCover.src = new URL(cover, document.baseURI).href;
+      try {
+        photo = await decodeImage(new URL(cover, document.baseURI).href);
+      } catch {
+        photo = null;
+      }
+      if (request !== songRequest || phone.matches) return;
+    }
+
+    el.songCover.hidden = !photo;
+    if (photo) {
+      el.songCover.src = photo.src;
       el.songCover.alt = title ? `${title} 專輯封面` : "專輯封面";
     }
     el.songTitle.textContent = title;
@@ -539,13 +570,21 @@ function showView({ focus = false } = {}) {
     currentView = view;
   }
 
-  if (view === "introduction") showSong();
+  // The returned promise resolves when this view's content is filled in; the
+  // first paint waits on it. Navigation clicks can ignore it.
+  let ready = Promise.resolve();
+  if (view === "introduction") ready = showSong();
 
-  if (view === "study-files" && !libraryRequested) {
-    libraryRequested = true;
-    loadLibrary();
+  if (view === "study-files") {
+    if (!libraryRequested) {
+      libraryRequested = true;
+      libraryLoad = loadLibrary();
+    }
+    ready = libraryLoad ?? ready;
   }
+
   if (focus) el.main.focus({ preventScroll: true });
+  return ready;
 }
 
 el.nav.addEventListener("click", event => {
@@ -559,4 +598,28 @@ el.nav.addEventListener("click", event => {
 });
 
 window.addEventListener("popstate", () => showView());
-showView();
+
+/* ---- First paint -------------------------------------------------------- */
+
+// The backdrop is a CSS background, so the load event says nothing about it;
+// decode it explicitly so the photo and the reveal arrive together.
+function decodeBackdrop() {
+  const wide = matchMedia("(min-width: 1600px)").matches;
+  const file = wide ? "assets/background-2560.webp" : "assets/background-1600.webp";
+  return decodeImage(new URL(file, document.baseURI).href, 3500);
+}
+
+// Keep the boot screen up until the open view is filled in and its photos are
+// decoded; the timer in the head script covers anything that never settles.
+async function firstPaint() {
+  await Promise.allSettled([
+    showView(),
+    decodeBackdrop(),
+    document.fonts?.ready ?? Promise.resolve(),
+  ]);
+  // Two frames: the first lays the page out, the second paints it.
+  await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+  window.revealPage?.();
+}
+
+firstPaint();

@@ -7,6 +7,22 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#000000">
   <title>Xingjian Jiang · Personal site</title>
+  <script>
+    // The first paint is held back (see .booting in style.css) until script.js
+    // has decoded the photos of the view being opened. The timer is a failsafe:
+    // a stalled image or a missing script must never leave the page blank.
+    (() => {
+      const root = document.documentElement;
+      const reveal = () => {
+        if (!root.classList.contains("booting")) return;
+        root.classList.add("page-ready");
+        setTimeout(() => root.classList.remove("booting", "page-ready"), 260);
+      };
+      root.classList.add("booting");
+      window.revealPage = reveal;
+      setTimeout(reveal, 7000);
+    })();
+  </script>
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="assets/icon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -15,6 +31,7 @@
   <script src="script.js" defer></script>
 </head>
 <body>
+  <div class="boot-screen" aria-hidden="true"></div>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap header-row">
