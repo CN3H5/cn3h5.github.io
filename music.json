@@ -1,0 +1,13 @@
+---
+layout: null
+---
+[
+  {%- assign separator = "" -%}
+  {%- for file in site.static_files -%}
+    {%- assign parts = file.path | split: "/" -%}
+    {%- if parts[1] == "Music" and parts.size > 3 -%}
+      {{- separator -}}{{- file.path | jsonify -}}
+      {%- assign separator = "," -%}
+    {%- endif -%}
+  {%- endfor -%}
+]

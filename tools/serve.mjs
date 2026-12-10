@@ -26,6 +26,7 @@ const types = {
   ".webmanifest": "application/manifest+json",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
+  ".md": "text/markdown; charset=utf-8",
   ".png": "image/png",
   ".svg": "image/svg+xml",
   ".webp": "image/webp",
@@ -55,17 +56,22 @@ async function walk(directory) {
   return paths;
 }
 
+async function listFolder(name) {
+  try {
+    return await walk(join(root, name));
+  } catch {
+    return [];
+  }
+}
+
 async function renderIndex() {
-  const lists = await Promise.all(
-    indexFiles.map(async name => {
-      try {
-        return await walk(join(root, name));
-      } catch {
-        return [];
-      }
-    }),
-  );
+  const lists = await Promise.all(indexFiles.map(listFolder));
   return JSON.stringify(lists.flat(), null, 2);
+}
+
+// Same shape as the Liquid template in music.json.
+async function renderMusicIndex() {
+  return JSON.stringify(await listFolder("Music"), null, 2);
 }
 
 const server = createServer(async (request, response) => {
@@ -78,6 +84,10 @@ const server = createServer(async (request, response) => {
   try {
     if (pathname === "/study-files.json") {
       send(200, await renderIndex(), { "content-type": types[".json"] });
+      return;
+    }
+    if (pathname === "/music.json") {
+      send(200, await renderMusicIndex(), { "content-type": types[".json"] });
       return;
     }
 
@@ -101,6 +111,14 @@ const server = createServer(async (request, response) => {
     }
     send(500, String(error));
   }
+});
+
+server.on("error", error => {
+  if (error.code === "EADDRINUSE") {
+    console.error(`Port ${port} is busy. Try: node tools/serve.mjs --port ${port + 1}`);
+    process.exit(1);
+  }
+  throw error;
 });
 
 server.listen(port, "127.0.0.1", () => {
