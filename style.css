@@ -221,11 +221,14 @@ h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.15; letter
   background: #fff;
   object-fit: cover;
 }
-/* Half of the empty space that used to sit between the two lines. */
+/* Half of the empty space that used to sit between the two lines. The pair is
+   then lifted by 8% of one title line (1.2 x type size) off that centred spot;
+   the distance between the two lines stays as it is. */
 .song-meta {
   display: flex;
   flex-direction: column;
   gap: calc((var(--cover-size) - var(--pair-height)) / 2);
+  margin-top: calc(-0.08 * 1.2 * var(--title-size));
   min-width: 0;
 }
 /* The title sits 10% of its type size plus 30% of one line box (1.2 x type
@@ -424,6 +427,15 @@ h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.15; letter
 }
 .file-title { overflow-wrap: anywhere; }
 .file-type { font-size: .78rem; }
+
+/* Updates view: one placeholder line until there is a log to list. */
+.updates-note {
+  max-width: 62ch;
+  margin: 1.25rem 0 0;
+  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+  line-height: 1.44;
+  color: var(--muted);
+}
 
 @media (max-width: 800px) {
   #file-list { grid-template-columns: minmax(0, 1fr); }
