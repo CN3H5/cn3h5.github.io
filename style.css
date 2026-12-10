@@ -219,14 +219,17 @@ h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.15; letter
   justify-content: space-between;
   min-width: 0;
 }
+/* The two lines are nudged off the cover edges: the title down by 10% of its
+   type size, the singer up by 25% of its own, so the pair sits closer together.
+   The title is then 10% larger than the +15% step. */
 .song-title {
-  margin: 0;
-  font-size: clamp(1.78rem, 1.38rem + .92vw, 2.19rem);
+  margin: .1em 0 0;
+  font-size: clamp(1.96rem, 1.52rem + 1.01vw, 2.41rem);
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
 .song-singer {
-  margin: 0;
+  margin: 0 0 .25em;
   font-size: clamp(1.27rem, 1.13rem + .29vw, 1.38rem);
   line-height: 1.2;
   color: var(--muted);
