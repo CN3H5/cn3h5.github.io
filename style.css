@@ -149,7 +149,7 @@ body::before {
     background-position: center calc(50% + 10vh);
   }
 }
-/* Light two-thirds guide line on the Introduction view. */
+/* Light guide line between the intro copy and the song card. */
 @media (min-width: 900px) {
   body:has(.intro:not([hidden]))::after {
     content: "";
@@ -162,6 +162,11 @@ body::before {
     background: rgba(27, 28, 32, .14);
     pointer-events: none;
   }
+}
+/* 5% further left once the heading is clear of it; narrower screens keep the
+   line outside the text column. */
+@media (min-width: 1440px) {
+  body:has(.intro:not([hidden]))::after { left: 61.6667%; }
 }
 /* JS adds .enter on view changes; without JS the section simply appears. */
 main > section.enter { animation: enter 240ms ease-out; }
@@ -201,7 +206,7 @@ h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.15; letter
 }
 .song-cover {
   flex: none;
-  width: clamp(6.5rem, 7.5vw, 8rem);
+  width: clamp(6rem, 7.5vw, 8rem);
   height: auto;
   aspect-ratio: 1;
   border: 2px solid var(--ink);
@@ -216,29 +221,29 @@ h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.15; letter
 }
 .song-title {
   margin: 0;
-  font-size: clamp(1.55rem, 1.2rem + .8vw, 1.9rem);
+  font-size: clamp(1.78rem, 1.38rem + .92vw, 2.19rem);
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
 .song-singer {
   margin: 0;
-  font-size: clamp(1.1rem, .98rem + .25vw, 1.2rem);
+  font-size: clamp(1.27rem, 1.13rem + .29vw, 1.38rem);
   line-height: 1.2;
   color: var(--muted);
   letter-spacing: .06em;
 }
 .song-lyrics {
   margin: 1.35rem 0 0;
-  font-size: clamp(1.1rem, .98rem + .25vw, 1.2rem);
+  font-size: clamp(1.27rem, 1.13rem + .29vw, 1.38rem);
   line-height: 1.7;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 /* On wide screens the card sits in its own column, right of the guide line. */
-@media (min-width: 1000px) {
+@media (min-width: 1150px) {
   .intro {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(17rem, 23vw, 22rem);
+    grid-template-columns: minmax(0, 1fr) clamp(19rem, 24vw, 23rem);
     column-gap: clamp(2rem, 4vw, 3.5rem);
     align-items: start;
   }
