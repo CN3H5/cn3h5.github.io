@@ -191,7 +191,8 @@ main > section.enter { animation: enter 240ms ease-out; }
 }
 h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.15; letter-spacing: -.055em; font-weight: 600; }
 .intro { padding-top: max(0px, calc(clamp(2rem, 13vh, 10rem) - 10vh)); }
-.intro h1 { font-size: clamp(2.45rem, 7vw, 5.5rem); }
+/* 5% below the original clamp (2.45rem, 7vw, 5.5rem). */
+.intro h1 { font-size: clamp(2.3275rem, 6.65vw, 5.225rem); }
 .intro-copy {
   max-width: 62ch;
   /* One extra line-height below the heading. */
