@@ -601,22 +601,11 @@ window.addEventListener("popstate", () => showView());
 
 /* ---- First paint -------------------------------------------------------- */
 
-// The backdrop is a CSS background, so the load event says nothing about it;
-// decode it explicitly so the photo and the reveal arrive together.
-function decodeBackdrop() {
-  const wide = matchMedia("(min-width: 1600px)").matches;
-  const file = wide ? "assets/background-2560.webp" : "assets/background-1600.webp";
-  return decodeImage(new URL(file, document.baseURI).href, 3500);
-}
-
-// Keep the boot screen up until the open view is filled in and its photos are
-// decoded; the timer in the head script covers anything that never settles.
+// The header and backdrop paint at once (style.css); only main waits for the
+// open view to be filled in and its photos decoded. The timer in the head
+// script covers anything that never settles.
 async function firstPaint() {
-  await Promise.allSettled([
-    showView(),
-    decodeBackdrop(),
-    document.fonts?.ready ?? Promise.resolve(),
-  ]);
+  await Promise.allSettled([showView(), document.fonts?.ready ?? Promise.resolve()]);
   // Two frames: the first lays the page out, the second paints it.
   await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
   window.revealPage?.();

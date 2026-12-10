@@ -4,6 +4,9 @@
   --line: #e4e6ea;
   --accent: #3158d5;
   --footer-height: 3rem;
+  /* 48px blurry stand-in for assets/background-*.webp (130 bytes), layered under
+     the real photo so the backdrop paints on the very first frame. */
+  --backdrop-lqip: url("data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAACwBACdASowACQAPt1orVAopiQmpzgKSRAbiWkAyUwHm5CZQBdlVee91aDyGgXAAP5RNB2ghol4riJYcJafGpbWKd8y8cL+spZzXXmvWBdtvyo0iyb2ac+EHItHSQ7qboxqP4BZFYir8nGYKAAAAA==");
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -24,20 +27,15 @@ button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
-/* First-paint gate: script.js calls revealPage() once the current view's photos
-   are decoded, so an empty cover frame or a half-painted backdrop never shows.
-   The overlay is inert until the head script adds .booting, so without JS the
-   page simply renders as before. */
-.boot-screen { display: none; }
-html.booting .boot-screen {
-  display: block;
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  background: #fff;
-  transition: opacity 200ms ease;
+/* First-paint gate: the header and the photo backdrop paint with the page; only
+   main waits until script.js has decoded the view's photos, then floats up.
+   The class is added by the head script, so without JS nothing is hidden. */
+main { transition: opacity 350ms ease, transform 350ms cubic-bezier(.22, .61, .36, 1); }
+html.booting main {
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
 }
-html.booting.page-ready .boot-screen { opacity: 0; }
 /* Content gutters: 92.86% of the viewport on narrow screens, then a fixed
    1396px content well on wide ones. Same blend as
    calc(40.5% + min(1040px, 88%) * .595), written so it can be read. */
@@ -145,18 +143,24 @@ main { padding-block: clamp(3rem, 9vh, 7rem); }
 main:focus { outline: none; }
 /* Decorative photo backdrop on every view, composited at 30% over the page.
    WebP keeps the payload near 90 KB (the original JPEG was 10 MB);
-   wider viewports only pay for the larger file. */
+   wider viewports only pay for the larger file. The tiny stand-in below the
+   photo means a refresh never shows a white field while the WebP arrives. */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: url("assets/background-1600.webp") center / cover no-repeat;
+  background-image: url("assets/background-1600.webp"), var(--backdrop-lqip);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
   opacity: .3;
   pointer-events: none;
 }
 @media (min-width: 1600px) {
-  body::before { background-image: url("assets/background-2560.webp"); }
+  body::before {
+    background-image: url("assets/background-2560.webp"), var(--backdrop-lqip);
+  }
 }
 /* Nudge the whole photo down by 10% of the viewport where the crop leaves room. */
 @media (min-aspect-ratio: 8 / 5) {

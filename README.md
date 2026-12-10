@@ -18,7 +18,8 @@ node tools/serve.mjs
 - 新增课程：在 `script.js` 的 `columns` 里加一行 `["课程名", "课程号"]`，再在 `studyfile/`
   下建同名文件夹（`课程名 (课程号)`）。
 - 新资料放进对应课程文件夹即可，Pages 构建后自动出现在列表里。
-- 背景图：`assets/background-1600.webp`与 `assets/background-2560.webp`
+- 背景图：`assets/background-1600.webp` 与 `assets/background-2560.webp`；换图后同步替换
+  `style.css` 里的 `--backdrop-lqip`（48px WebP 的 base64，首帧占位用）。
 - 站点图标：`favicon.ico`、`assets/icon-*.png`、`assets/apple-touch-icon.png` 都由 `ICON.jpg`
   生成，`site.webmanifest` 供「添加到主屏幕」使用。换图标时替换 `ICON.jpg`，再执行
   `python tools/make-icons.py`（需要 Pillow）。
@@ -26,6 +27,6 @@ node tools/serve.mjs
   `#` 后面是歌名、「歌手：」后面是歌手、「封面：」后面是 `Albums/` 里的图片路径、
   「## 歌詞」之后一行一句。每次打开 Introduction 随机显示一首（同一次浏览不会连着重复）。
 - 封面：放在 `Albums/`，在 Markdown 里用 `/Albums/xxx.webp` 引用。
-- 首屏显示：`index.html` 头部脚本先给 `<html>` 加 `.booting`，`.boot-screen` 遮罩由
-  `script.js` 的 `firstPaint()` 在当前视图内容、背景图和封面都解码完成后才淡出；
+- 首屏显示：刷新时顶栏和背景图立即出现，`main` 先隐藏；`script.js` 的 `firstPaint()`
+  在当前视图内容和封面解码完成后移除 `html.booting`，正文以 350ms 位移 + 淡入浮现。
   新增首屏图片时用 `decodeImage()` 预解码。
