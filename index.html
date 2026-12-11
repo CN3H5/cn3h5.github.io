@@ -7,19 +7,8 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#000000">
   <title>Xingjian Jiang · Personal site</title>
-  <script>
-    // Only the main content is held back (see .booting in style.css): the header
-    // and the photo backdrop paint at once, so a refresh never flashes white.
-    // The timer is a failsafe for a stalled image or a missing script.
-    (() => {
-      const root = document.documentElement;
-      const reveal = () => root.classList.remove("booting");
-      root.classList.add("booting");
-      window.revealPage = reveal;
-      setTimeout(reveal, 7000);
-    })();
-  </script>
-  <link rel="preload" as="image" href="assets/background-1600.webp" media="(max-width: 1599.98px)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/background-mobile.webp" media="(width < 768px) and (orientation: portrait)">
+  <link rel="preload" as="image" href="assets/background-1600.webp" media="(min-width: 768px) and (max-width: 1599.98px), (width < 768px) and (orientation: landscape)" fetchpriority="high">
   <link rel="preload" as="image" href="assets/background-2560.webp" media="(min-width: 1600px)" fetchpriority="high">
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="assets/icon-32.png" type="image/png" sizes="32x32">
@@ -48,7 +37,7 @@
     </noscript>
 
     <section class="intro" id="introduction" aria-labelledby="intro-title">
-      <h1 id="intro-title">Hi, I’m Xingjian Jiang.</h1>
+      <h1 id="intro-title"><span class="intro-greeting">Hi, I’m </span><span class="intro-name">Xingjian Jiang.</span></h1>
       <div class="intro-copy">
         <p>&nbsp;&nbsp;•&nbsp;&nbsp;2019 - 2026 · RDFZ Early Development Program (EDP)</p>
         <p>&nbsp;&nbsp;•&nbsp;&nbsp;2026 - now · USTC, Mathematics</p>
@@ -98,7 +87,7 @@
         </label>
       </div>
 
-      <p class="library-status" id="library-status" role="status"></p>
+      <p class="library-status" id="library-status" role="status">Loading files…</p>
       <div id="file-list"></div>
     </section>
 
@@ -107,6 +96,18 @@
       <p class="updates-note">Coming soon~</p>
     </section>
   </main>
+  <script>
+    // Show deep-linked content and its loading state before script.js arrives.
+    (() => {
+      const requested = new URLSearchParams(location.search).get("view");
+      const view = requested || (location.hash === "#study-files" ? "study-files" : "introduction");
+      if (view !== "study-files" && view !== "updates") return;
+      document.getElementById("introduction").hidden = true;
+      document.getElementById(view).hidden = false;
+      document.querySelector("nav [aria-current]").removeAttribute("aria-current");
+      document.querySelector('nav [data-view="' + view + '"]').setAttribute("aria-current", "page");
+    })();
+  </script>
   <footer class="site-footer">
     <div class="wrap">
       <span>Contact : </span>

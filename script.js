@@ -95,10 +95,10 @@ for (const [category, entries] of categories) {
 
 el.subject.append(...categories.map(([name]) => new Option(name, name)));
 
-let files = [];
+let groupsByCategory = groupFiles([]);
+let librarySize = 0;
 const expanded = new Set();
 let libraryRequested = false;
-let libraryLoad = null;
 
 function displayName(name) {
   return name.replace(/^\d+[ ._-]+(?=\S)/u, "").replace(/[_-]+/gu, " ").trim() || name;
@@ -187,7 +187,10 @@ function courseRow(label, name, code, entries, open, auto) {
   const number = document.createElement("span");
   number.className = "course-code";
   number.textContent = code;
-  summary.append(title, number);
+  const count = document.createElement("span");
+  count.className = "course-file-count";
+  count.textContent = entries.length === 1 ? "1 file" : entries.length + " files";
+  summary.append(title, number, count);
   row.append(summary);
 
   // Rows are built on first expand: a closed course costs one summary only.
@@ -222,6 +225,23 @@ function courseRow(label, name, code, entries, open, auto) {
   return row;
 }
 
+// Partition the index once when it changes, not on each search, filter or sort.
+function groupFiles(files) {
+  const byCategory = new Map(categories.map(([category, defaults]) => [
+    category,
+    new Map(defaults.map(([name, code]) => [name, { code, entries: [] }])),
+  ]));
+
+  for (const file of files) {
+    const groups = byCategory.get(file.category);
+    let group = groups.get(file.name);
+    if (!group) groups.set(file.name, (group = { code: file.code, entries: [] }));
+    group.entries.push(file);
+  }
+
+  return byCategory;
+}
+
 function renderLibrary() {
   const query = el.search.value.trim();
   const terms = query ? searchKey(query).split(/\s+/u) : [];
@@ -233,15 +253,9 @@ function renderLibrary() {
 
   for (const column of columns) {
     const stack = document.createElement("div");
-    for (const [category, defaults] of column) {
+    for (const [category] of column) {
       if (selected && category !== selected) continue;
-      const groups = new Map(defaults.map(([name, code]) => [name, { code, entries: [] }]));
-      for (const file of files) {
-        if (file.category !== category) continue;
-        let group = groups.get(file.name);
-        if (!group) groups.set(file.name, (group = { code: file.code, entries: [] }));
-        group.entries.push(file);
-      }
+      const groups = groupsByCategory.get(category);
 
       const section = document.createElement("section");
       section.className = "file-group";
@@ -272,7 +286,7 @@ function renderLibrary() {
 
   el.list.replaceChildren(...output);
   el.status.textContent = !output.length ? "No matching courses or files." :
-    files.length ? fileCount + (fileCount === 1 ? " file" : " files") : "";
+    librarySize ? fileCount + (fileCount === 1 ? " file" : " files") : "";
 }
 
 // Search re-renders at most once per frame while the user types.
@@ -286,9 +300,11 @@ function scheduleRender() {
 }
 
 function setFiles(paths) {
-  files = paths.map(parseFile).filter(Boolean).sort((a, b) =>
+  const files = paths.map(parseFile).filter(Boolean).sort((a, b) =>
     collator.compare(a.groupPath, b.groupPath) || collator.compare(a.filename, b.filename)
   );
+  groupsByCategory = groupFiles(files);
+  librarySize = files.length;
   expanded.clear();
   el.controls.hidden = files.length === 0;
   renderLibrary();
@@ -549,7 +565,7 @@ let currentView = "";
 
 function viewFromLocation() {
   const requested = new URLSearchParams(location.search).get("view");
-  if (requested && requested in views) return requested;
+  if (requested && Object.hasOwn(views, requested)) return requested;
   if (!requested && location.hash === "#study-files") return "study-files";
   return "introduction";
 }
@@ -561,30 +577,15 @@ function showView({ focus = false } = {}) {
   navLinks.get(view)?.setAttribute("aria-current", "page");
   document.title = `${views[view].title} · Xingjian Jiang`;
 
-  if (currentView !== view) {
-    // Restart the enter animation: a section that was hidden never played it.
-    const section = views[view].section;
-    section.classList.remove("enter");
-    void section.offsetWidth;
-    section.classList.add("enter");
-    currentView = view;
-  }
-
-  // The returned promise resolves when this view's content is filled in; the
-  // first paint waits on it. Navigation clicks can ignore it.
-  let ready = Promise.resolve();
-  if (view === "introduction") ready = showSong();
-
-  if (view === "study-files") {
-    if (!libraryRequested) {
-      libraryRequested = true;
-      libraryLoad = loadLibrary();
-    }
-    ready = libraryLoad ?? ready;
+  currentView = view;
+  // Content is already visible; only this optional data arrives asynchronously.
+  if (view === "introduction") void showSong();
+  if (view === "study-files" && !libraryRequested) {
+    libraryRequested = true;
+    void loadLibrary();
   }
 
   if (focus) el.main.focus({ preventScroll: true });
-  return ready;
 }
 
 el.nav.addEventListener("click", event => {
@@ -599,16 +600,4 @@ el.nav.addEventListener("click", event => {
 
 window.addEventListener("popstate", () => showView());
 
-/* ---- First paint -------------------------------------------------------- */
-
-// The header and backdrop paint at once (style.css); only main waits for the
-// open view to be filled in and its photos decoded. The timer in the head
-// script covers anything that never settles.
-async function firstPaint() {
-  await Promise.allSettled([showView(), document.fonts?.ready ?? Promise.resolve()]);
-  // Two frames: the first lays the page out, the second paints it.
-  await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
-  window.revealPage?.();
-}
-
-firstPaint();
+showView();

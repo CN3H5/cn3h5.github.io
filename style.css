@@ -7,6 +7,7 @@
   /* 48px blurry stand-in for assets/background-*.webp (130 bytes), layered under
      the real photo so the backdrop paints on the very first frame. */
   --backdrop-lqip: url("data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAACwBACdASowACQAPt1orVAopiQmpzgKSRAbiWkAyUwHm5CZQBdlVee91aDyGgXAAP5RNB2ghol4riJYcJafGpbWKd8y8cL+spZzXXmvWBdtvyo0iyb2ac+EHItHSQ7qboxqP4BZFYir8nGYKAAAAA==");
+  --backdrop-mobile-lqip: url("data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADwAwCdASoYACsAPulmqU4pOqQiMBqtU1AdCWcAwzQgdqSU3ELCg7oAAP7gQYJPYQy+f3h7r7PBiZTYrl2hP4H3/w6wUiqMk1C34wPYG3Q3gUBcgZb94E4A");
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -27,15 +28,6 @@ button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
-/* First-paint gate: the header and the photo backdrop paint with the page; only
-   main waits until script.js has decoded the view's photos, then floats up.
-   The class is added by the head script, so without JS nothing is hidden. */
-main { transition: opacity 350ms ease, transform 350ms cubic-bezier(.22, .61, .36, 1); }
-html.booting main {
-  opacity: 0;
-  transform: translateY(12px);
-  pointer-events: none;
-}
 /* Content gutters: 92.86% of the viewport on narrow screens, then a fixed
    1396px content well on wide ones. Same blend as
    calc(40.5% + min(1040px, 88%) * .595), written so it can be read. */
@@ -162,6 +154,12 @@ body::before {
     background-image: url("assets/background-2560.webp"), var(--backdrop-lqip);
   }
 }
+/* Portrait phones keep the familiar center crop without downloading its sides. */
+@media (width < 768px) and (orientation: portrait) {
+  body::before {
+    background-image: url("assets/background-mobile.webp"), var(--backdrop-mobile-lqip);
+  }
+}
 /* Nudge the whole photo down by 10% of the viewport where the crop leaves room. */
 @media (min-aspect-ratio: 8 / 5) {
   body::before {
@@ -186,12 +184,6 @@ body::before {
    line outside the text column. */
 @media (min-width: 1440px) {
   body:has(.intro:not([hidden]))::after { left: 61.6667%; }
-}
-/* JS adds .enter on view changes; without JS the section simply appears. */
-main > section.enter { animation: enter 240ms ease-out; }
-@keyframes enter {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.15; letter-spacing: -.055em; font-weight: 600; }
 .intro { padding-top: max(0px, calc(clamp(2rem, 13vh, 10rem) - 10vh)); }
@@ -227,6 +219,8 @@ h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.15; letter
   margin-top: clamp(2.25rem, 6vw, 3.5rem);
   font-family: "Kaiti SC", KaiTi, STKaiti, "TW-Kai", "DFKai-SB", "楷体", serif;
 }
+.song:not([hidden]) { animation: song-appear 180ms ease-out; }
+@keyframes song-appear { from { opacity: 0; } to { opacity: 1; } }
 .song-head {
   display: flex;
   align-items: flex-start;
@@ -469,6 +463,90 @@ h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.15; letter
   .section-heading { margin-bottom: 1.5rem; }
   .intro { padding-top: 0; }
 }
+.course-file-count { display: none; }
+
+/* Phone layout. Keep wider views on their existing typography and grid. */
+@media (width < 768px) {
+  body { --phone-gutter: clamp(1rem, 5vw, 1.5rem); }
+  .wrap { width: auto; margin-inline: var(--phone-gutter); }
+  .header-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding-top: .25rem;
+  }
+  .header-row nav { grid-area: 2 / 1 / 3 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .header-row nav::after { display: none; }
+  nav a {
+    min-height: 48px;
+    padding-inline: .125rem;
+    font-size: clamp(.875rem, 3.85vw, 1.025rem);
+    color: #d7d7d7;
+  }
+  nav a[aria-current] { color: #fff; }
+  nav a::after { bottom: 6px; height: 1px; }
+  nav a:is([aria-current], :hover, :focus-visible)::after { width: 1.5rem; opacity: 1; }
+
+  main { padding-block: clamp(1.85rem, 5.5vh, 3rem) 2.5rem; }
+  .intro { padding-top: 0; }
+  .intro h1 { font-size: clamp(2.45rem, 11.45vw, 4.3rem); }
+  .intro-greeting {
+    display: block;
+    margin-bottom: .42rem;
+    font-size: clamp(1.125rem, 4.9vw, 1.5rem);
+    font-weight: 500;
+    letter-spacing: -.025em;
+    color: #464a52;
+  }
+  .intro-name { display: block; overflow-wrap: anywhere; }
+  .intro-copy {
+    margin-top: clamp(1.35rem, 6vw, 2rem);
+    color: #41464f;
+  }
+  .intro-copy::before {
+    content: "";
+    display: block;
+    width: 2.1rem;
+    margin-bottom: .8rem;
+    border-top: 1px solid #9599a0;
+  }
+  .intro-copy p { margin-block: .6em; }
+  .intro-copy p:first-child { margin-block-start: 0; }
+  .intro-copy p:last-child { margin-block-end: 0; }
+
+  body:has(.library:not([hidden]))::before { opacity: .19; }
+  .library .section-heading { margin-bottom: 1.05rem; }
+  .library-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem .85rem; }
+  .library-controls > :first-child { grid-column: 1 / -1; }
+  .library-status { margin-block: .7rem 1rem; }
+  #file-list { column-gap: 0; row-gap: 1.45rem; margin-top: 1.2rem; }
+  .file-group + .file-group { margin-top: 1.55rem; }
+  .file-group h2 { padding-bottom: .48rem; font-size: 1.16rem; }
+  .file-group summary {
+    min-height: 52px;
+    align-content: center;
+    row-gap: .06rem;
+    column-gap: .58rem;
+    line-height: 1.35;
+  }
+  .file-group summary > :first-child { grid-column: 1; grid-row: 1; font-weight: 550; }
+  .course-code { grid-column: 1; grid-row: 2; }
+  .course-code:empty { display: none; }
+  .course-file-count {
+    display: block;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    font-size: .8rem;
+    color: #545963;
+    white-space: nowrap;
+  }
+  .file-group summary::after { grid-column: 3; grid-row: 1 / span 2; }
+  .file-group ul { padding-left: .55rem; }
+  .file-group details, .file-group li + li { border-color: rgba(27, 28, 32, .17); }
+
+  .site-footer .wrap { padding-block: .6rem; }
+  .footer-note { flex-basis: 100%; margin-left: 0; color: #c8c8c8; font-size: .8rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   details::details-content { transition: none !important; }
