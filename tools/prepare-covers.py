@@ -7,9 +7,9 @@ WebP q92, which is visually transparent at display size.
 
 Requires Python 3 with Pillow (``python -m pip install pillow``).
 
-    python tools/prepare-covers.py "D:/Desktop/Albums" Albums
+    python tools/prepare-covers.py "D:/Desktop/Albums" Music/Albums
 
-Writes one ``<name>.webp`` per image into the output folder (default ``Albums``).
+Writes one ``<name>.webp`` per image into the output folder (default ``Music/Albums`` in this project).
 """
 
 from __future__ import annotations
@@ -23,6 +23,7 @@ from PIL import Image, ImageChops, ImageCms, ImageOps
 
 SIZE = 512
 QUALITY = 92
+DEFAULT_OUTPUT = Path(__file__).resolve().parents[1] / "Music" / "Albums"
 SRGB = ImageCms.createProfile("sRGB")
 
 
@@ -58,11 +59,11 @@ def psnr(a: Image.Image, b: Image.Image) -> float:
 def main() -> int:
     if len(sys.argv) < 2:
         print("usage: python tools/prepare-covers.py <source-folder> [output-folder]")
-        print('example: python tools/prepare-covers.py "D:/Desktop/Albums" Albums')
+        print('example: python tools/prepare-covers.py "D:/Desktop/Albums" Music/Albums')
         return 1
 
     source = Path(sys.argv[1])
-    output = Path(sys.argv[2] if len(sys.argv) > 2 else "Albums")
+    output = Path(sys.argv[2]) if len(sys.argv) > 2 else DEFAULT_OUTPUT
     if not source.is_dir():
         print(f"source folder not found: {source}")
         return 1

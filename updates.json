@@ -1,0 +1,18 @@
+---
+layout: null
+---
+{
+  "posts": [
+    {%- assign separator = "" -%}
+    {%- for file in site.static_files -%}
+      {%- assign parts = file.path | split: "/" -%}
+      {%- assign prefix = parts[2] | slice: 0, 1 -%}
+      {%- if parts[1] == "Daily" and parts.size == 4 and parts[3] == "post.md" -%}
+        {%- unless prefix == "." or prefix == "_" -%}
+          {{- separator -}}{{- file.path | jsonify -}}
+          {%- assign separator = "," -%}
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endfor -%}
+  ]
+}

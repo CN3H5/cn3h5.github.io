@@ -79,14 +79,6 @@ button { cursor: pointer; }
   align-items: baseline;
 }
 .wordmark { font-size: 1.12em; font-weight: 700; letter-spacing: -.035em; }
-.github {
-  justify-self: end;
-  display: flex;
-  align-items: center;
-  gap: .35rem;
-  min-height: 44px;
-  font-size: .9em;
-}
 nav {
   position: relative;
   display: grid;
@@ -166,13 +158,13 @@ body::before {
     background-position: center calc(50% + 10vh);
   }
 }
-/* Light guide line between the intro copy and the song card. */
+/* The intro guide scrolls with the document; keep its initial viewport proportions. */
 @media (min-width: 900px) {
   body:has(.intro:not([hidden]))::after {
     content: "";
-    position: fixed;
-    top: 20%;
-    bottom: 20%;
+    position: absolute;
+    top: 20vh;
+    height: 60vh;
     left: 66.6667%;
     width: 1px;
     z-index: -1;
@@ -258,6 +250,7 @@ h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.15; letter
   line-height: 1.2;
   color: var(--muted);
   letter-spacing: .06em;
+  text-indent: .28em;
 }
 .song-lyrics {
   margin: 1.35rem 0 0;
@@ -276,6 +269,8 @@ h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.15; letter
   .intro {
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(19rem, 24vw, 23rem);
+    /* Only the title sets the first row height, even when the song spans both rows. */
+    grid-template-rows: max-content 1fr;
     column-gap: clamp(2rem, 4vw, 3.5rem);
     align-items: start;
   }
@@ -313,8 +308,8 @@ h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.15; letter
 }
 .button:hover { background: #f6f7f9; border-color: #bec2ca; }
 .file-link:hover .file-title { text-decoration: underline; text-underline-offset: .2em; }
-.github span, .button span { transition: transform 180ms ease; }
-.github:hover span, .button:hover span { transform: translate(2px,-2px); }
+.button span { transition: transform 180ms ease; }
+.button:hover span { transform: translate(2px,-2px); }
 
 .local-source {
   margin-bottom: 1.5rem;
@@ -441,13 +436,109 @@ h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.15; letter
 .file-title { overflow-wrap: anywhere; }
 .file-type { font-size: .78rem; }
 
-/* Updates view: one placeholder line until there is a log to list. */
-.updates-note {
-  max-width: 62ch;
-  margin: 1.25rem 0 0;
-  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
-  line-height: 1.44;
-  color: var(--muted);
+/* Only system-provided Kai faces are used for CJK in Updates. */
+@font-face {
+  font-family: "Updates System Kai";
+  font-style: normal;
+  font-weight: 400;
+  src: local("KaiTi"), local("Kaiti SC Regular"), local("Kaiti SC"),
+       local("STKaitiSC-Regular"), local("STKaiti");
+  unicode-range: U+2E80-33FF, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6, U+20000-323AF;
+}
+@font-face {
+  font-family: "Updates System Kai TC";
+  font-style: normal;
+  font-weight: 400;
+  src: local("Kaiti TC Regular"), local("Kaiti TC"), local("STKaitiTC-Regular"),
+       local("DFKai-SB"), local("BiauKai");
+  unicode-range: U+2E80-33FF, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6, U+20000-323AF;
+}
+/* The local Times face applies only to Latin text in post bodies. */
+@font-face {
+  font-family: "Updates System Times";
+  font-style: normal;
+  font-weight: 400;
+  src: local("Times New Roman"), local("TimesNewRomanPSMT");
+  unicode-range: U+0020-007E, U+00A0-024F, U+0300-036F, U+1E00-1EFF, U+2010-2027, U+2030-205E;
+}
+.update-text {
+  font-family: "Updates System Kai", "Updates System Kai TC", "Updates System Times", "Segoe UI", system-ui, sans-serif;
+}
+.update-pin, .updates-demo {
+  font-family: "Updates System Kai", "Updates System Kai TC", "Segoe UI", system-ui, sans-serif;
+}
+
+/* A single editorial list, with the photo and the date aligned at the top. */
+body:has(.updates:not([hidden]))::before { opacity: .19; }
+.updates { --update-image: 112px; }
+.updates-status, .updates-demo {
+  margin: .8rem 0 0;
+  color: #555b65;
+  font-size: 1.056rem;
+}
+.update-list {
+  max-width: 48rem;
+  margin: 1.4rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(27, 28, 32, .23);
+}
+.update-list:empty { display: none; }
+.update-list > li {
+  display: grid;
+  grid-template-columns: var(--update-image) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.45rem;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid rgba(27, 28, 32, .17);
+}
+.update-photo {
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #e0e3e6;
+}
+.update-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.update-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .7rem;
+  color: #555b65;
+}
+.update-date {
+  font: .96rem/1.4 Consolas, ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.update-pin {
+  padding-inline-start: .65rem;
+  border-inline-start: 1px solid rgba(27, 28, 32, .24);
+  font-size: .924rem;
+  font-weight: 600;
+}
+.update-text {
+  margin: .5rem 0 0;
+  max-width: 36em;
+  color: var(--ink);
+  font-size: 1.248rem;
+  line-height: 1.68;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+@media (width < 768px) {
+  .updates { --update-image: 72px; }
+  .update-list { margin-top: 1rem; }
+  .update-list > li { gap: .8rem; padding-block: 1rem; }
+  .updates-status, .updates-demo { font-size: .88rem; }
+  .update-date { font-size: .8rem; }
+  .update-pin { font-size: .77rem; }
+  .update-text { font-size: .98rem; line-height: 1.62; }
 }
 
 @media (max-width: 800px) {
@@ -470,7 +561,8 @@ h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.15; letter
   body { --phone-gutter: clamp(1rem, 5vw, 1.5rem); }
   .wrap { width: auto; margin-inline: var(--phone-gutter); }
   .header-row {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(44px, auto) auto;
     align-items: center;
     padding-top: .25rem;
   }
@@ -546,6 +638,52 @@ h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.15; letter
   .site-footer .wrap { padding-block: .6rem; }
   .footer-note { flex-basis: 100%; margin-left: 0; color: #c8c8c8; font-size: .8rem; }
 }
+
+/* Shared desktop frame; keep the Introduction content on its own layout. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .site-header .wrap,
+  .site-footer .wrap,
+  body:has(.intro[hidden]) main.wrap { width: min(89%, 82rem); }
+  .header-row { align-items: center; }
+  nav a { min-height: 64px; }
+
+  body:has(.intro[hidden]) nav a { color: #ddd; }
+  body:has(.intro[hidden]) nav a[aria-current] { color: #fff; }
+  body:has(.intro[hidden]) nav::after { display: none; }
+  body:has(.intro[hidden]) nav a::after { bottom: 8px; height: 1px; }
+  body:has(.intro[hidden]) nav a:is([aria-current], :hover, :focus-visible)::after { width: 1.8rem; opacity: 1; }
+  body:where(:has(.intro[hidden])) main { padding-block: clamp(3rem, 8.2vh, 6rem) 4rem; }
+
+  body:has(.library:not([hidden]))::before { opacity: .15; }
+  main:has(.library:not([hidden])) { padding-block-start: clamp(2.2rem, 5.7vh, 4rem); }
+  .library .section-heading { margin-bottom: 1.15rem; }
+  .library h1 { font-size: clamp(2.7rem, 4.1vw, 3.65rem); }
+  .library-controls { max-width: 60rem; gap: .8rem 1.1rem; }
+  .library-status { margin-block: .65rem 1rem; }
+  #file-list { gap: 1.55rem clamp(2.6rem, 5vw, 5rem); margin-top: 1.4rem; }
+  #file-list > :only-child { width: 100%; max-width: 50rem; }
+  .file-group + .file-group { margin-top: 1.8rem; }
+  .file-group h2 { padding-bottom: .55rem; font-size: 1.23rem; }
+  .file-group details, .file-group li + li { border-color: rgba(27, 28, 32, .17); }
+  .file-group summary {
+    grid-template-columns: minmax(0, max-content) max-content minmax(0, 1fr) max-content .8rem;
+    gap: clamp(.45rem, .9vw, .9rem);
+    padding-block: .45rem;
+  }
+  .file-group summary > :first-child { grid-column: 1; font-weight: 550; }
+  .course-code { grid-column: 2; white-space: nowrap; }
+  .course-code:empty { display: none; }
+  .course-file-count {
+    display: block;
+    grid-column: 4;
+    color: #545963;
+    font-size: .8rem;
+    white-space: nowrap;
+  }
+  .file-group summary::after { grid-column: 5; }
+  .file-link:is(:hover, :focus-visible) .file-title { text-decoration: underline; text-underline-offset: .18em; }
+}
+
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

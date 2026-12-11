@@ -7,7 +7,7 @@
 // JSON index from disk instead, so `http://127.0.0.1:8787/` behaves like the
 // deployed site without touching any committed file.
 //
-// Usage: node tools/serve.mjs [--port 8787]
+// Usage: node tools/serve.mjs [--port 8787] [--updates-demo]
 
 import { createServer } from "node:http";
 import { readFile, readdir, stat } from "node:fs/promises";
@@ -34,6 +34,7 @@ const types = {
   ".woff2": "font/woff2",
 };
 
+const updatesDemo = process.argv.includes("--updates-demo");
 const portArg = process.argv.indexOf("--port");
 const port = Number(portArg > -1 ? process.argv[portArg + 1] : process.env.PORT || 8787);
 
@@ -84,6 +85,12 @@ const server = createServer(async (request, response) => {
   };
 
   try {
+    if (pathname === "/updates.json") {
+      const posts = updatesDemo ? null : (await listFolder("Daily")).filter(path => /^\/Daily\/[^/]+\/post\.md$/u.test(path));
+      const body = updatesDemo ? await readFile(join(root, ".preview", "updates-demo.json")) : JSON.stringify({ posts });
+      send(200, body, { "content-type": types[".json"] });
+      return;
+    }
     if (pathname === "/study-files.json") {
       send(200, await renderIndex(), { "content-type": types[".json"] });
       return;
