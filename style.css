@@ -4,6 +4,10 @@
   --line: #e4e6ea;
   --accent: #3158d5;
   --footer-height: 3rem;
+  --content-width: min(92.86%, calc(40.5% + 618.8px));
+  --song-title-size: clamp(1.96rem, 1.52rem + 1.01vw, 2.41rem);
+  --song-cover-size: clamp(6rem, 7.5vw, 8rem);
+  --song-head-gap: 1.25rem;
   /* 48px blurry stand-in for assets/background-*.webp (130 bytes), layered under
      the real photo so the backdrop paints on the very first frame. */
   --backdrop-lqip: url("data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAACwBACdASowACQAPt1orVAopiQmpzgKSRAbiWkAyUwHm5CZQBdlVee91aDyGgXAAP5RNB2ghol4riJYcJafGpbWKd8y8cL+spZzXXmvWBdtvyo0iyb2ac+EHItHSQ7qboxqP4BZFYir8nGYKAAAAA==");
@@ -31,7 +35,7 @@ button { cursor: pointer; }
 /* Content gutters: 92.86% of the viewport on narrow screens, then a fixed
    1396px content well on wide ones. Same blend as
    calc(40.5% + min(1040px, 88%) * .595), written so it can be read. */
-.wrap { width: min(92.86%, calc(40.5% + 618.8px)); margin-inline: auto; }
+.wrap { width: var(--content-width); margin-inline: auto; }
 .skip-link {
   position: fixed;
   inset: 8px auto auto 8px;
@@ -165,7 +169,8 @@ body::before {
     position: absolute;
     top: 20vh;
     height: 60vh;
-    left: 66.6667%;
+    --guide-position: 66.6667%;
+    left: var(--guide-position);
     width: 1px;
     z-index: -1;
     background: rgba(27, 28, 32, .14);
@@ -175,7 +180,7 @@ body::before {
 /* 5% further left once the heading is clear of it; narrower screens keep the
    line outside the text column. */
 @media (min-width: 1440px) {
-  body:has(.intro:not([hidden]))::after { left: 61.6667%; }
+  body:has(.intro:not([hidden]))::after { --guide-position: 61.6667%; }
 }
 h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.15; letter-spacing: -.055em; font-weight: 600; }
 .intro { padding-top: max(0px, calc(clamp(2rem, 13vh, 10rem) - 10vh)); }
@@ -198,9 +203,9 @@ h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.15; letter
 
 /* Random song card on the Introduction view. Kai type, traditional Chinese. */
 .song {
-  --title-size: clamp(1.96rem, 1.52rem + 1.01vw, 2.41rem);
+  --title-size: var(--song-title-size);
   --singer-size: clamp(1.27rem, 1.13rem + .29vw, 1.38rem);
-  --cover-size: clamp(6rem, 7.5vw, 8rem);
+  --cover-size: var(--song-cover-size);
   /* Height the two lines take inside the cover, including the two earlier
      offsets (10% of the title, 25% of the singer) that shaped this spacing;
      the space left over is split in half between them. */
@@ -216,7 +221,7 @@ h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.15; letter
 .song-head {
   display: flex;
   align-items: flex-start;
-  gap: 1.25rem;
+  gap: var(--song-head-gap);
 }
 .song-cover {
   flex: none;
@@ -266,9 +271,20 @@ h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.15; letter
 }
 /* On wide screens the card sits in its own column, right of the guide line. */
 @media (min-width: 1150px) {
+  body {
+    /* A full-width Han glyph is one em. Keep the title size and cover gap intact. */
+    --song-head-width: calc(var(--song-cover-size) + var(--song-head-gap) + 7 * var(--song-title-size) + 2px);
+    --song-default-column: clamp(19rem, 24vw, 23rem);
+    /* Use part of the right outer gutter before taking room from the Introduction. */
+    --song-head-overhang: clamp(1rem, calc(30vw - 21rem), 6rem);
+    --song-column: max(var(--song-default-column), calc(var(--song-head-width) - var(--song-head-overhang)));
+  }
+  body:has(.intro:not([hidden]))::after {
+    left: min(var(--guide-position), calc(50% + var(--content-width) / 2 - var(--song-column) - .75rem));
+  }
   .intro {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(19rem, 24vw, 23rem);
+    grid-template-columns: minmax(0, 1fr) var(--song-column);
     /* Only the title sets the first row height, even when the song spans both rows. */
     grid-template-rows: max-content 1fr;
     column-gap: clamp(2rem, 4vw, 3.5rem);
@@ -283,6 +299,8 @@ h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.15; letter
     grid-row: 1 / span 2;
     margin-top: .35rem;
   }
+  .intro .song-head { min-inline-size: var(--song-head-width); }
+  .intro .song-lyrics { max-inline-size: var(--song-default-column); }
 }
 
 .section-heading {
