@@ -721,17 +721,11 @@ async function loadUpdates() {
 const views = {
   introduction: { section: el.introduction, title: "Introduction" },
   "study-files": { section: el.library, title: "Study Files" },
+  widgets: { section: $("#widgets"), title: "Widgets" },
   updates: { section: el.updates, title: "Updates" },
 };
 const navLinks = new Map([...el.nav.querySelectorAll("a[data-view]")].map(link => [link.dataset.view, link]));
 let currentView = "";
-
-function viewFromLocation() {
-  const requested = new URLSearchParams(location.search).get("view");
-  if (requested && Object.hasOwn(views, requested)) return requested;
-  if (!requested && location.hash === "#study-files") return "study-files";
-  return "introduction";
-}
 
 function showView({ focus = false } = {}) {
   const view = viewFromLocation();

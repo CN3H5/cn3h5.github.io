@@ -34,4 +34,4 @@
 时间可以写 `2026.12.11 Fri 10:03` 或 `2026-12-11 10:03`，按北京时间处理；也可以写带时区的 ISO 格式。
 `_template` 不会出现在动态里。以后提交自己的动态文件夹，由站点生成 `updates.json`，不用手动维护 JSON。
 
-在项目根目录运行 `node tools/serve.mjs`，再访问 <http://127.0.0.1:8787/?view=updates> 查看 Daily 中的动态。`--updates-demo` 仍只用来查看旧的示例效果。
+在项目根目录运行 `node tools/serve.mjs`，再访问 <http://127.0.0.1:8787/updates> 查看 Daily 中的动态。`--updates-demo` 仍只用来查看旧的示例效果。

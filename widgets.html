@@ -1,0 +1,6 @@
+---
+layout: null
+permalink: /widgets/
+---
+{% capture page_html %}{% include_relative index.html %}{% endcapture %}
+{{ page_html | replace_first: '<head>', '<head><base href="/">' }}

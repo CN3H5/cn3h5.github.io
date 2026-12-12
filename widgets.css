@@ -1,0 +1,350 @@
+body:has(#widgets:not([hidden]))::before { opacity: .18; }
+.widget-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto;
+  grid-auto-rows: 1fr;
+  gap: 1rem;
+  margin-top: 1.35rem;
+}
+.tool {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: clamp(1rem, 2vw, 2rem);
+  background: rgb(255 255 255 / 78%);
+  border: 1px solid rgb(27 28 32 / 11%);
+  border-radius: .8rem;
+  font-variant-numeric: tabular-nums;
+  font-size: .94rem;
+  min-width: 0;
+}
+.tool-head, .tool .row, .modes, .event, #codes > div {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
+.tool-head { justify-content: space-between; }
+.tool h2 { font-size: 1.28rem; letter-spacing: -.035em; font-weight: 600; margin: 0; }
+.tool .row { justify-content: center; flex-wrap: wrap; gap: .6rem 1rem; }
+.tool label { white-space: nowrap; }
+.tool :is(input, select, button) {
+  background: transparent;
+  border: 1px solid #1b1c2030;
+  border-radius: .5rem;
+  padding: .4rem .65rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.tool input[type=number] { width: 4.6rem; }
+.tool input[type=checkbox] { accent-color: var(--ink); vertical-align: middle; margin: 0 .2rem .12rem 0; }
+.tool button { font-weight: 500; transition: background .18s; }
+.tool button:hover { background: #e7e9ec; }
+.tool button:disabled { opacity: .45; cursor: default; }
+.tool .primary { color: white; background: var(--ink); }
+.tool .primary:hover { background: #40434a; }
+.tool .modes { gap: clamp(.75rem, 2vw, 2rem); }
+.tool .modes button {
+  border: 0;
+  background: none;
+  border-radius: 0;
+  color: #565b65;
+  border-bottom: 2px solid transparent;
+  padding: .3rem 0;
+}
+.tool .modes button:is([aria-pressed=true], :hover) { color: var(--ink); border-color: currentColor; }
+.tool .expand {
+  flex: none;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: none;
+  background-color: transparent;
+}
+.expand::before {
+  content: "";
+  display: block;
+  width: 1.08rem;
+  height: 1.08rem;
+  margin: auto;
+  border: 2px solid currentColor;
+  mask: linear-gradient(to right, black 32%, transparent 32% 68%, black 68%),
+        linear-gradient(black 32%, transparent 32% 68%, black 68%);
+  mask-composite: intersect;
+}
+.timing { grid-column: 1 / -1; }
+.timing .modes { font-size: 1.05rem; }
+.tool .controls { gap: .6rem; }
+.tool .controls button { border-radius: 2rem; padding: .5rem 1.1rem; }
+.tool :is(#set-time, #reset, #sample, #codes button, .event button) {
+  color: #535965;
+  border-color: transparent;
+  font-size: .9rem;
+}
+.tool #set-time[aria-expanded=true] { color: var(--ink); background: #eaecf0; }
+.tool #sample { padding-inline: .4rem; }
+#new-event { align-self: center; margin: auto; border-style: dashed; padding: .65rem 1.3rem; }
+.countdown:has(.event) #new-event { position: absolute; top: 0; right: 0; margin: clamp(1rem,2vw,2rem); border: none; padding: .2rem; }
+.countdown {
+  position: relative;
+  /* Keep the event list out of the shared card height calculation. */
+  contain: size;
+  gap: .65rem;
+}
+.countdown .tool-head { flex: none; }
+.countdown:has(#event-form:not([hidden])) #events { display: none; }
+.tool:has(.random-head, #codes) {
+  padding-block: .75rem;
+  gap: .394rem;
+}
+.tool:has(#codes) { contain: size; overflow-y: auto; }
+#swatch { flex: 1 0 2.5rem; }
+.clock-face { padding-bottom: 1rem; }
+.random-head { flex-wrap: wrap; }
+#stage { width: 100%; height: 112px; display: block; }
+#stage:not([hidden]) + #result { min-height: 1.6em; font-weight: 550; }
+/* Reserve the same display and control space in all three modes. */
+.random-display { height: calc(112px + 2rem); display: flex; flex-direction: column; justify-content: center; }
+#stage[hidden] + #result:not(.range-hint) {
+  display: grid;
+  place-items: center;
+  padding: .25rem .5rem;
+  width: min(65%, 13rem);
+  height: 4.5rem;
+  border: 1px solid #1b1c2026;
+  border-radius: 1rem;
+  background: #ffffff80;
+}
+#stage[hidden] + #result:empty::before {
+  content: "";
+  width: .32rem;
+  height: .32rem;
+  border-radius: 50%;
+  background: #969ca5;
+  box-shadow: -.75rem 0 #969ca5, .75rem 0 #969ca5;
+}
+/* The coin already shows the result. Keep its live output for screen readers. */
+#stage + #result.coin-result {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#stage:not([hidden]) + #result { font-size: 1.25rem; line-height: 1.5; }
+#stage + #result.range-hint {
+  color: #90442c;
+  font-size: .875rem;
+  font-weight: 500;
+  line-height: 2rem;
+  min-height: 2rem;
+}
+#generate input[aria-invalid="true"] { border-color: #a3563d; outline-color: #a3563d; }
+#stage[hidden] + #result.long-number { font-size: 1.25rem; font-weight: 550; }
+#generate { display: grid; grid-template-columns: minmax(0, 1fr); }
+#generate .row { grid-area: 1 / 1; }
+#range[hidden] { display: flex !important; visibility: hidden; }
+#generate button { justify-self: center; }
+#generate .row { gap: .7rem; }
+#generate label, #codes label { color: #545a65; font-size: .875rem; }
+#generate input { color: var(--ink); }
+#generate button { border-radius: 2rem; padding-block: .5rem; }
+#codes > div { border-bottom: 1px solid #1b1c201a; }
+#codes > div:last-child { border-bottom: none; }
+#codes input { border-color: transparent; }
+#codes input:focus { background: white; }
+
+/* Halve the Segoe UI space advance (.275em), accounting for dial tracking. */
+.dial { white-space: nowrap; text-align: center; font-size: clamp(2rem, 4.5vw, 4.25rem); font-weight: 500; line-height: 1.15; letter-spacing: -.045em; word-spacing: -.115em; }
+.timing .dial { font-size: clamp(2rem, 7.6vw, 6.4rem); }
+.controls button { min-width: 6rem; }
+.timer-details {
+  height: 3rem;
+  flex: none;
+  display: grid;
+  align-content: safe center;
+  overflow-y: auto;
+  gap: .4rem;
+}
+#laps { margin: 0 auto; padding-inline: 2rem; word-spacing: -.137em; }
+.timing { gap: .75rem; padding-bottom: .5rem; }
+.timing .controls { min-height: 2.8rem; }
+.timing .controls button { font-size: .9rem; }
+.timer-details input { text-align: right; }
+#pom input { width: 4rem; }
+.timing.expanded .dial { font-size: min(12.6vw, 38vh); }
+#alarm, #phase, #calendar, #copy-status, #storage-note { color: #505660; text-align: center; }
+.tool :is(ol, div):empty { display: none; }
+.clock-face { margin: auto 0; }
+#calendar { margin-top: .6rem; }
+#event-form { margin-block: auto; gap: .5rem; overflow-y: auto; }
+#event-form :is(input, #date-toggle) { flex: 1 1 9rem; }
+#date-toggle { text-align: left; display: flex; align-items: center; justify-content: space-between; }
+#date-toggle::after {
+  content: "";
+  width: .45rem;
+  height: .45rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+#date-picker {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(21rem, 100% - 20px);
+  max-height: calc(100dvh - 20px);
+  padding: .9rem;
+  border: 1px solid #1b1c201a;
+  border-radius: 1.15rem;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 12px 42px #171b2621, 0 2px 8px #171b260d;
+  font-size: .93rem;
+}
+.date-head, .date-actions { display: flex; align-items: center; gap: .25rem; }
+#date-picker :is(select,input,button) { border: 0; border-radius: .65rem; padding: .25rem; }
+#date-picker :is(select,input) { font-size: 1rem; font-weight: 600; }
+.date-head input { width: 4.5rem; margin-right: auto; }
+.date-head button { width: 2.15rem; font-size: 1.55rem; line-height: 1.1; }
+.weekdays, #date-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
+.weekdays { margin: .8rem 0 .35rem; color: var(--muted); font-size: .78rem; font-weight: 500; }
+#date-days { gap: .13rem; }
+#date-days button { width: 100%; aspect-ratio: 1; }
+#date-days .outside { color: #838894; }
+#date-days [aria-current] { box-shadow: inset 0 0 0 1px #858995; }
+#date-days [aria-pressed=true] { color: white; background: var(--ink); box-shadow: none; }
+#date-picker :focus-visible { outline: 2px solid #505763; outline-offset: -2px; }
+.date-actions { justify-content: space-between; margin-top: .7rem; padding-top: .55rem; border-top: 1px solid var(--line); }
+#date-picker .date-actions button { padding: .35rem .65rem; }
+.date-actions button:first-child { color: var(--muted); }
+#events { overflow-y: auto; min-height: 0; overscroll-behavior: contain; }
+.event { flex-wrap: wrap; gap: .45rem; padding-block: .65rem; }
+.event + .event { border-top: 1px solid var(--line); }
+.event span { flex: 1 1 7rem; overflow-wrap: anywhere; }
+.event small { display: block; color: var(--muted); }
+.event strong { font-size: 1.15rem; }
+.event button { font-size: .85rem; }
+#range input[type=number] { width: 5.2rem; }
+#result { text-align: center; margin: auto; overflow-wrap: anywhere; max-height: 8rem; width: 100%; overflow-y: auto; }
+#result.large { font-size: 2rem; font-weight: 550; }
+#generate { text-align: center; }
+#generate button { margin-top: .65rem; min-width: 7rem; }
+#swatch { width: 100%; height: 4rem; padding: 0; border: none; background: transparent; cursor: pointer; }
+#swatch::-webkit-color-swatch-wrapper { padding: 0; }
+#swatch::-webkit-color-swatch { border: none; border-radius: .5rem; }
+#codes { display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem; }
+#codes label { width: 2.3rem; font-weight: 500; }
+#codes input { flex: 1; }
+#codes input[aria-invalid=true] { outline: 2px solid #ae2f21; }
+html:has(.clock.expanded) { scrollbar-gutter: auto; }
+body:has(.expanded) { overflow: hidden; }
+body:has(.expanded) :is(.site-header, .site-footer, #widgets-title, .tool:not(.expanded)) { display: none; }
+.tool.expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  border: 0;
+  border-radius: 0;
+  overflow: auto;
+  background: #fafafa;
+  padding: clamp(1rem, 4vw, 5rem);
+}
+.expanded .expand {
+  width: clamp(2.75rem, 4vw, 3.5rem);
+  height: clamp(2.75rem, 4vw, 3.5rem);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+}
+.expanded .expand::before {
+  content: "×";
+  mask: none;
+  border: none;
+  width: auto;
+  height: auto;
+  font-size: clamp(1.85rem, 2.5vw, 2.4rem);
+  line-height: 1;
+}
+.expanded .tool-head { min-height: 2.75rem; }
+.expanded.clock h2 { font-size: clamp(1.35rem, 1.8vw, 2rem); }
+.expanded.timing {
+  --control-size: clamp(.94rem, 1.55vw, 1.5rem);
+  gap: clamp(1rem, 2.6vh, 2rem);
+}
+.expanded.timing .modes {
+  font-size: clamp(.82rem, 1.65vw, 1.5rem);
+  gap: clamp(.8rem, 3vw, 3.25rem);
+}
+.expanded.timing .modes button { min-height: 2.75rem; }
+.expanded.timing .controls {
+  gap: clamp(.7rem, 2vw, 2.25rem);
+  margin-top: clamp(.5rem, 1.5vh, 1.5rem);
+}
+.expanded.timing .controls :is(button, #set-time) {
+  font-size: var(--control-size);
+  min-width: clamp(4.8rem, 11vw, 10rem);
+  min-height: 2.9rem;
+  padding: .6em clamp(.6rem, 1.8vw, 2rem);
+  border-radius: 3rem;
+}
+.expanded.timing .timer-details {
+  font-size: clamp(.9rem, 1.3vw, 1.25rem);
+  height: 3.5em;
+}
+.expanded.timing .timer-details .row { gap: clamp(.55rem, 1.8vw, 2rem); }
+@media (min-width: 550px) {
+  .expanded.timing .timer-details input { width: 5em; }
+}
+@media (max-height: 480px) {
+  .tool.expanded { padding-block: .5rem; gap: .4rem; }
+  .expanded.timing .controls { margin-top: 0; }
+  .expanded.timing .dial { font-size: min(12.6vw, 30vh); }
+  .expanded.timing .timer-details { height: 2.9em; }
+}
+.expanded .dial { font-size: min(15vw, 40vh); }
+.clock.expanded {
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+}
+.clock.expanded .tool-head { align-self: start; }
+.clock.expanded .clock-face { margin: 0; padding: 0; }
+.expanded.timing .dial { margin-top: auto; }
+.expanded.timing::after { content: ""; margin-top: auto; }
+.expanded #calendar { font-size: clamp(1.25rem, 2.5vw, 2.5rem); }
+@media (width < 768px) {
+  .widget-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .widget-grid > :is(.timing, .countdown, .tool:has(#codes)) { display: none; }
+  .tool { font-size: .875rem; }
+  .tool .modes { font-size: clamp(.75rem, 3.7vw, 1rem); gap: .75rem; }
+  .tool .row { gap: .55rem; }
+  .tool :is(input, button, select) { padding-inline: .4rem; }
+  .tool input[type=number] { width: 3.6rem; }
+  #duration input { width: 3rem; appearance: textfield; }
+  #duration input::-webkit-inner-spin-button { appearance: none; }
+  #sample { font-size: .78rem; }
+  .tool h2 { font-size: 1.22rem; }
+  .tool .controls button { min-width: 4.3rem; padding-inline: .5rem; }
+  .tool:has(.random-head, #codes) { gap: .4rem; }
+  #event-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+  #event-form :is(input, button) { padding: .32rem; }
+  #date-toggle { font-size: .82rem; }
+  .tool .random-head { gap: .5rem; }
+  #codes button { padding-inline: .3rem; }
+  .timing:not(.expanded) .dial { font-size: 11.5vw; }
+  .timing .controls button { font-size: .85rem; }
+  #pom input { width: 3rem; appearance: textfield; }
+  #pom input::-webkit-inner-spin-button { appearance: none; }
+  #pom label { font-size: .78rem; }
+  .clock:not(.expanded) .dial { font-size: 10vw; }
+  #codes > div { gap: .35rem; }
+  #codes input { font-size: .8rem; }
+}
+@media (width < 360px) {
+  #codes label { width: 2rem; font-size: .78rem; }
+  #codes input { padding-inline: .2rem; font-size: .75rem; }
+  #sample { padding-inline: .25rem; }
+
+}

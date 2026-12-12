@@ -107,6 +107,11 @@ const server = createServer(async (request, response) => {
       return;
     }
 
+    if (/^\/(introduction|study-files|widgets|updates)\/?$/.test(decoded)) {
+      const html = await readFile(join(root, "index.html"), "utf8");
+      send(200, html.replace("<head>", '<head><base href="/">'), { "content-type": types[".html"] });
+      return;
+    }
     let file = target;
     if ((await stat(file)).isDirectory()) file = join(file, "index.html");
     const body = await readFile(file);

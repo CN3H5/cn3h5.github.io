@@ -2,6 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>
+    // Normalize Pages directory URLs before resolving relative assets.
+    function viewFromLocation() {
+      const url = new URL(location.href);
+      const path = url.pathname.match(/^\/(introduction|study-files|widgets|updates)\/?$/);
+      const legacy = url.searchParams.get("view");
+      return path?.[1] || (["introduction", "study-files", "widgets", "updates"].includes(legacy)
+        ? legacy : url.hash === "#study-files" ? "study-files" : "introduction");
+    }
+    if (location.protocol !== "file:") {
+      const url = new URL(location.href);
+      url.pathname = "/" + viewFromLocation();
+      url.searchParams.delete("view");
+      if (url.hash === "#study-files") url.hash = "";
+      if (url.href !== location.href) history.replaceState(null, "", url);
+      // Fragment links such as #main should stay on the current view.
+      document.querySelector("base")?.remove();
+    }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="The personal site and study library of Xingjian Jiang.">
   <meta name="color-scheme" content="light">
@@ -15,7 +34,10 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="widgets.css">
   <script src="script.js" defer></script>
+  <script src="chance.js" defer></script>
+  <script src="widgets.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -23,9 +45,10 @@
     <div class="wrap header-row">
       <span class="wordmark">CN3H5</span>
       <nav aria-label="Main navigation">
-        <a href="?view=introduction" data-view="introduction" aria-current="page">Introduction</a>
-        <a href="?view=study-files" data-view="study-files">Study Files</a>
-        <a href="?view=updates" data-view="updates">Updates</a>
+        <a href="/introduction" data-view="introduction" aria-current="page">Introduction</a>
+        <a href="/study-files" data-view="study-files">Study Files</a>
+        <a href="/widgets" data-view="widgets">Widgets</a>
+        <a href="/updates" data-view="updates">Updates</a>
       </nav>
     </div>
   </header>
@@ -40,8 +63,8 @@
       <div class="intro-copy">
         <p>&nbsp;&nbsp;•&nbsp;&nbsp;2019 - 2026 · RDFZ Early Development Program (EDP)</p>
         <p>&nbsp;&nbsp;•&nbsp;&nbsp;2026 - now · USTC, Mathematics</p>
-        <p>&nbsp;&nbsp;•&nbsp;&nbsp;Interested in Mathematics, Computer Science, AI, and Economics</p>
-        <p>&nbsp;&nbsp;•&nbsp;&nbsp;Sport : Football</p>
+        <p>&nbsp;&nbsp;•&nbsp;&nbsp;Interested in Mathematics, Computer Science, AI, and Football</p>
+        <p>&nbsp;&nbsp;•&nbsp;&nbsp;Be dying to watch JOEY YUNG AURA TOUR in Jan, 2027 !!!</p>
         <p>&nbsp;&nbsp;•&nbsp;&nbsp;This site is currently open for information sharing</p>
       </div>
 
@@ -90,6 +113,90 @@
       <div id="file-list"></div>
     </section>
 
+    <section id="widgets" hidden aria-labelledby="widgets-title">
+      <h1 id="widgets-title">Widgets</h1>
+      <div class="widget-grid">
+        <section class="tool timing" aria-label="Timer">
+          <div class="tool-head">
+            <div class="modes" id="timer-modes">
+              <button>Timer</button><button>Stopwatch</button><button>Pomodoro</button>
+            </div>
+            <button class="expand" aria-label="Fullscreen"></button>
+          </div>
+          <div class="dial" id="elapsed" role="timer">00 : 25 : 00</div>
+          <div class="row controls">
+            <button id="set-time" aria-expanded="false">Set time</button><button class="primary" id="start">Start</button><button id="lap" hidden>Lap</button><button id="reset">Reset</button>
+          </div>
+          <div class="timer-details">
+            <div class="row" id="duration" hidden>
+              <label><input type="number" min="0" max="99" value="0" required> h</label>
+              <label><input type="number" min="0" max="59" value="25" required> min</label>
+              <label><input type="number" min="0" max="59" value="0" required> s</label>
+            </div>
+            <div class="row" hidden id="pom">
+              <label>Focus <input type="number" min="1" max="180" value="25" required> min</label>
+              <label>Break <input type="number" min="1" max="180" value="5" required> min</label>
+            </div>
+            <span id="phase" hidden></span>
+            <div id="alarm" role="status"></div>
+            <ol id="laps" reversed hidden></ol>
+          </div>
+        </section>
+        <section class="tool clock">
+          <div class="tool-head"><h2>Clock</h2><button class="expand" aria-label="Fullscreen"></button></div>
+          <div class="clock-face"><div id="time" class="dial"></div><div id="calendar"></div></div>
+        </section>
+        <section class="tool countdown">
+          <div class="tool-head"><h2>Countdown</h2></div>
+          <button id="new-event">+ Add event</button>
+          <form id="event-form" class="row">
+            <input aria-label="Event name" placeholder="Event name" required maxlength="80">
+            <input type="hidden" id="event-date">
+            <button type="button" id="date-toggle" popovertarget="date-picker" aria-haspopup="dialog">Select date</button>
+            <button class="primary">Save</button><button type="button" id="cancel-event">Cancel</button>
+          </form>
+          <div popover id="date-picker" role="dialog" aria-label="Select date">
+            <div class="date-head">
+              <select aria-label="Month"></select>
+              <input aria-label="Year" type="number" min="1" max="9999" required>
+              <button aria-label="Previous month">‹</button>
+              <button aria-label="Next month">›</button>
+            </div>
+            <div class="weekdays" aria-hidden="true">
+              <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
+            </div>
+            <div id="date-days"></div>
+            <div class="date-actions"><button>Clear</button><button>Today</button></div>
+          </div>
+          <div id="events"></div><div id="storage-note" role="status"></div>
+        </section>
+        <section class="tool">
+          <div class="tool-head random-head"><h2>Random</h2>
+          <div class="modes" id="random-modes"><button>Number</button><button>Dice</button><button>Coin Flip</button></div></div>
+          <div class="random-display">
+            <canvas id="stage" hidden aria-hidden="true"></canvas>
+            <output id="result"></output>
+          </div>
+          <form id="generate">
+            <div class="row" id="range">
+              <label>Min <input type="number" min="-2147483648" max="2147483647" value="1" required></label>
+              <label>Max <input type="number" min="-2147483648" max="2147483647" value="100" required></label>
+            </div>
+            <div class="row" id="chance" hidden>
+              <label>Dice <input type="number" min="1" max="6" value="1" required></label>
+              <label><input type="checkbox" checked> Animate</label>
+            </div>
+            <button class="primary">Generate</button>
+          </form>
+        </section>
+        <section class="tool">
+          <div class="tool-head"><h2>Color Picker</h2><button hidden id="sample">Pick from screen</button></div>
+          <input type="color" id="swatch" aria-label="Choose color" value="#4285f4">
+          <div id="codes"></div><div id="copy-status" role="status"></div>
+        </section>
+      </div>
+    </section>
+
     <section class="updates" hidden id="updates" aria-labelledby="updates-title">
       <h1 id="updates-title">Updates</h1>
       <p class="updates-demo" id="updates-demo" hidden>本地预览 · 示例内容</p>
@@ -100,9 +207,11 @@
   <script>
     // Show deep-linked content and its loading state before script.js arrives.
     (() => {
-      const requested = new URLSearchParams(location.search).get("view");
-      const view = requested || (location.hash === "#study-files" ? "study-files" : "introduction");
-      if (view !== "study-files" && view !== "updates") return;
+      if (location.protocol === "file:") {
+        for (const link of document.querySelectorAll("nav [data-view]")) link.href = "?view=" + link.dataset.view;
+      }
+      const view = viewFromLocation();
+      if (view === "introduction") return;
       document.getElementById("introduction").hidden = true;
       document.getElementById(view).hidden = false;
       document.querySelector("nav [aria-current]").removeAttribute("aria-current");
